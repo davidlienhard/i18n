@@ -151,12 +151,16 @@ class i18n implements i18nInterface
             $this->prefix = $prefix;
         }
 
-        if ($sourceFilesystem === null) {
+        if ($sourceFilesystem !== null) {
+            $this->sourceFilesystem = $sourceFilesystem;
+        } else {
             $adapter = new LocalFilesystemAdapter("/");
             $this->sourceFilesystem = new Filesystem($adapter);
         }
 
-        if ($cacheFilesystem === null) {
+        if ($cacheFilesystem !== null) {
+            $this->cacheFilesystem = $cacheFilesystem;
+        } else {
             $adapter = new LocalFilesystemAdapter("/");
             $this->cacheFilesystem = new Filesystem($adapter);
         }
