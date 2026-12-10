@@ -192,12 +192,7 @@ class i18n implements i18nInterface
             );
         }
 
-        // define hash to use in cache path
-        $hash = \md5(
-            $this->langFilePath.
-            $this->version.
-            ($this->namespace ?? "")
-        );
+        $hash = $this->getCacheHash();
 
         // define name of cache file
         $this->cacheFilePath = $this->cachePath."/i18n_".
@@ -550,6 +545,21 @@ class i18n implements i18nInterface
         return !$this->cacheFilesystem->fileExists($cacheFilePath)
             || $this->cacheFilesystem->lastModified($cacheFilePath) < $this->sourceFilesystem->lastModified($langFilePath) // the language config was updated
             || ($this->mergeFallback && $this->cacheFilesystem->lastModified($cacheFilePath) < $this->sourceFilesystem->lastModified($this->getConfigFilename($this->fallbackLang))); // the fallback language config was updated
+    }
+
+    /**
+     * Creates a cache hash from every setting that affects generated translations.
+     */
+    protected function getCacheHash(): string
+    {
+        return \md5(\implode("\0", [
+            $this->langFilePath ?? "",
+            $this->version,
+            $this->namespace ?? "",
+            $this->mergeFallback ? "1" : "0",
+            $this->mergeFallback ? $this->fallbackLang : "",
+            $this->sectionSeparator
+        ]));
     }
 
     /**

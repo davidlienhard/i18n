@@ -15,4 +15,21 @@ class i18nTest extends TestCase
         $this->assertInstanceOf(i18n::class, $config);
         $this->assertInstanceOf(i18nInterface::class, $config);
     }
+
+    public function testCacheHashIncludesSettingsThatAffectCompiledTranslations(): void
+    {
+        $config = new i18n();
+        (new \ReflectionProperty(i18n::class, "langFilePath"))->setValue($config, "lang/en.yml");
+        $method = new \ReflectionMethod(i18n::class, "getCacheHash");
+        $initialHash = $method->invoke($config);
+
+        $config->setMergeFallback(true);
+        $this->assertNotSame($initialHash, $method->invoke($config));
+
+        $config = new i18n();
+        (new \ReflectionProperty(i18n::class, "langFilePath"))->setValue($config, "lang/en.yml");
+        $initialHash = $method->invoke($config);
+        $config->setSectionSeparator("-");
+        $this->assertNotSame($initialHash, $method->invoke($config));
+    }
 }
