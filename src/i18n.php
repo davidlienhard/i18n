@@ -561,6 +561,14 @@ class i18n implements i18nInterface
      */
     protected function createCacheFile(array $config) : string
     {
+        if (!$this->isValidGeneratedIdentifier($this->prefix, false)) {
+            throw new \InvalidArgumentException("The generated class name must be a valid PHP identifier.");
+        }
+
+        if ($this->namespace !== null && !$this->isValidGeneratedIdentifier($this->namespace, true)) {
+            throw new \InvalidArgumentException("The generated namespace must be a valid PHP namespace.");
+        }
+
         return
             "<?php declare(strict_types=1);\n\n".
             ($this->namespace !== null ? "namespace ".$this->namespace.";\n\n" : "").
@@ -603,6 +611,32 @@ class i18n implements i18nInterface
             "    \$return = \\constant(\"".$this->prefix."::\".\$string);\n".
             "    return \$args ? \\vsprintf(\$return, \$args) : \$return;\n".
             "}";
+    }
+
+    /**
+     * Checks that generated class names and namespaces cannot alter the PHP source structure.
+     */
+    private function isValidGeneratedIdentifier(string $identifier, bool $namespace): bool
+    {
+        $pattern = $namespace
+            ? "/^[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*(\\\\[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*)*$/D"
+            : "/^[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*$/D";
+
+        if (preg_match($pattern, $identifier) !== 1) {
+            return false;
+        }
+
+        try {
+            token_get_all(
+                "<?php ".
+                ($namespace ? "namespace ".$identifier."; class I18nCacheValidation {}" : "class ".$identifier." {}"),
+                TOKEN_PARSE
+            );
+        } catch (\ParseError) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

@@ -15,4 +15,23 @@ class i18nTest extends TestCase
         $this->assertInstanceOf(i18n::class, $config);
         $this->assertInstanceOf(i18nInterface::class, $config);
     }
+
+    public function testRejectsInvalidGeneratedClassName(): void
+    {
+        $config = new i18n(prefix: "L; phpinfo();//");
+        $method = new \ReflectionMethod(i18n::class, "createCacheFile");
+
+        $this->expectException(\InvalidArgumentException::class);
+        $method->invoke($config, ["save" => "Save"]);
+    }
+
+    public function testRejectsInvalidGeneratedNamespace(): void
+    {
+        $config = new i18n();
+        $config->setNamespace("App\\Translations; phpinfo();//");
+        $method = new \ReflectionMethod(i18n::class, "createCacheFile");
+
+        $this->expectException(\InvalidArgumentException::class);
+        $method->invoke($config, ["save" => "Save"]);
+    }
 }
