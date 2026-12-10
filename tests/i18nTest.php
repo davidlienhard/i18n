@@ -15,4 +15,15 @@ class i18nTest extends TestCase
         $this->assertInstanceOf(i18n::class, $config);
         $this->assertInstanceOf(i18nInterface::class, $config);
     }
+
+    public function testEscapesTrailingBackslashInCompiledTranslation(): void
+    {
+        $config = new i18n(prefix: "I18nEscapingRegression");
+        $method = new \ReflectionMethod(i18n::class, "createCacheFile");
+        $generatedCode = $method->invoke($config, ["path" => "ends with\\"]);
+
+        eval(substr($generatedCode, 5));
+
+        $this->assertSame("ends with\\", \I18nEscapingRegression::path);
+    }
 }
