@@ -516,7 +516,7 @@ class i18n implements i18nInterface
                     );
                 }
 
-                $code .= "    public const string ".$fullName." = '".\str_replace("'", "\\'", \strval($value))."';\n";
+                $code .= "    public const string ".$fullName." = ".\var_export(\strval($value), true).";\n";
             }
         }
         return $code;
